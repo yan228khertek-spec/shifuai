@@ -15,6 +15,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const level=$('select[name="level"]'),city=$('select[name="city"]'),month=$('select[name="month"]');
 for(const s of [city,level,month])if(s&&Array.from(s.options).some(o=>o.value===params.get(s.name)))s.value=params.get(s.name);
 const offline=location.protocol==='file:';
+if(offline) all('a[href="./"]').forEach(a=>a.setAttribute('href','index.html'));
 const fresh={words:0,known:0,notes:0,week:0,exam:0};
 let totals={...fresh,...read('total',{})};
 // In file previews some browsers keep different local storage for each HTML file.
