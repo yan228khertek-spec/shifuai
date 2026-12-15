@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Shifu AI//HSK Calendar//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:hsk-moscow-20271107@shifuai.ru
+DTSTAMP:20261215T180000Z
+DTSTART;VALUE=DATE:20271107
+DTEND;VALUE=DATE:20271108
+TRANSP:TRANSPARENT
+SUMMARY:HSK · Москва · Центр «Хуамин»
+LOCATION:Москва
+DESCRIPTION:Уточните время и адрес у организат
+ ора. Запись в календаре не заменяет реги
+ страцию.\nhttps://www.hmct.ru/exams
+URL:https://www.hmct.ru/exams
+END:VEVENT
+END:VCALENDAR

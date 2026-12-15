@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Shifu AI//HSK Calendar//RU
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:hsk-blagoveshchensk-20271211@shifuai.ru
+DTSTAMP:20261215T180000Z
+DTSTART;VALUE=DATE:20271211
+DTEND;VALUE=DATE:20271212
+TRANSP:TRANSPARENT
+SUMMARY:HSK · Благовещенск · Институт Конфуци
+ я БГПУ
+LOCATION:Благовещенск
+DESCRIPTION:Заявки до 12:00 по местному времени 18
+  октября 2027 года. Уточните время и адрес 
+ у организатора. Запись в календаре не за
+ меняет регистрацию.\nhttps://sinocenter.bgpu.ru/hsk/
+URL:https://sinocenter.bgpu.ru/hsk/
+END:VEVENT
+END:VCALENDAR
