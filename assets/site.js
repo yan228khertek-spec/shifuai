@@ -2,6 +2,16 @@
 (()=>{
 const $=(s,root=document)=>root.querySelector(s), all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const page=document.body.dataset.page, params=new URLSearchParams(location.search);
+// Send only fixed event IDs. Never include study content or URL parameters.
+function goal(id){
+ if(location.origin!=='https://shifuai.ru'||typeof window.ym!=='function')return;
+ try{window.ym(115119411,'reachGoal',id)}catch{/* Analytics must not interrupt a lesson. */}
+}
+if(['schedule','centers','prices'].includes(page)){
+ for(const a of all('main a[href="https://www.hmct.ru/exams"],main a[href="https://sinocenter.bgpu.ru/hsk/"]')){
+  a.addEventListener('click',()=>goal('exam_center_click'))
+ }
+}
 const menu=$('.menu'),nav=$('#nav');
 function setMenu(open){nav.classList.toggle('show',open);menu.setAttribute('aria-expanded',String(open))}
 menu.onclick=()=>setMenu(!nav.classList.contains('show'));
@@ -110,19 +120,33 @@ if(page==='writing'){
   sheet.innerHTML=Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>`<span class="${c===0?'model':c<3?'ghost':''}"><i>${!c||(trace.checked&&c<3)?chars[r]||'':''}</i></span>`).join('')).join('');
   $('#count').textContent=chars.length>8?'На лист попали первые 8 иероглифов.':chars.length+' из 8. Учитываются только иероглифы.';
  }
- input.oninput=grid.onchange=trace.onchange=draw;$('#clear-grid').onclick=()=>{input.value='';draw();input.focus()};$('#print').onclick=()=>window.print();draw()
+ input.oninput=grid.onchange=trace.onchange=draw;$('#clear-grid').onclick=()=>{input.value='';draw();input.focus()};
+ $('#print').onclick=()=>{
+  if(sheet.textContent.trim())goal('writing_print_open');
+  window.print()
+ };
+ draw()
 }
 for(const list of all('[data-tasks]')){
  const key=list.dataset.tasks, tasks=all('input',list);
+ let completed=false;
  function restore(){
   const prev=collection(key);
+  if(key==='week')completed=completed||read('weekCompleted',false)||tasks.every(t=>prev.includes(t.value));
   tasks.forEach(t=>t.checked=prev.includes(t.value));
   update(false)
  }
  function update(changed){
   const now=tasks.filter(t=>t.checked).map(t=>t.value);
   $('progress',list).value=now.length;$('output',list).textContent=now.length+' из '+tasks.length;
-  if(changed)save(key,now);
+  if(changed){
+   const stored=save(key,now);
+   if(key==='week'&&!completed&&now.length===tasks.length&&!read('weekCompleted',false)){
+    completed=true;
+    if(stored)save('weekCompleted',true);
+    goal('plan_finished')
+   }
+  }
   stats({[key]:now.length})
  }
  list.onchange=()=>update(true);
@@ -151,6 +175,28 @@ if(page==='grammar'){
  };
  render()
 }
+const lesson=$('[data-lesson]');
+if(lesson){
+ const add=$('#add-lesson'),status=$('#lesson-status'),key=lesson.dataset.lesson;
+ add.hidden=false;
+ add.onclick=()=>{
+  const cards=collection('cards'),newCards=[];
+  for(const entry of all('.vocab>div',lesson)){
+   const han=$('dt',entry).textContent,ru=$('.meaning',entry).textContent;
+   if(cards.some(c=>c.level===key&&c.han===han))continue;
+   newCards.push({han,ru,level:key,id:'lesson-'+key+'-'+han})
+  }
+  if(!newCards.length){status.textContent='Все слова уже есть в вашей колоде.';return}
+  const combined=cards.concat(newCards);
+  if(!save('cards',combined)){
+   status.textContent=collection('cards')===combined?'Слова доступны до закрытия вкладки.':'Браузер ограничил сохранение карточек. Проверьте настройки хранилища.';
+   return
+  }
+  stats({words:combined.length,known:combined.filter(c=>c.known).length});
+  status.textContent='Добавлено карточек — '+newCards.length+'. Откройте «Мои карточки», чтобы начать повторение.';
+  goal('card_saved')
+ }
+}
 if(page==='cards'){
  const form=$('#deck'),stage=$('#study'),list=$('#deck-list'),msg=$('#flash-status');
  let cards=collection('cards'),round=null;
@@ -175,6 +221,7 @@ if(page==='cards'){
   if(!han||!ru){msg.textContent='Заполните оба поля.';return}
   if(selection().some(c=>c.han===han&&c.ru===ru)){msg.textContent='Эта карточка уже добавлена.';return}
   cards.push({han,ru,id:String(Date.now()),level:level.value});const saved=save('cards',cards);
+  if(saved)goal('card_saved');
   form.reset();msg.textContent=saved?'Карточка добавлена.':'Карточка доступна только до закрытия страницы.';input.focus();round=null;render()
  };
  list.onclick=e=>{
@@ -188,7 +235,10 @@ if(page==='cards'){
    for(let j=items.length-1;j>0;j--){const i=Math.floor(Math.random()*(j+1));[items[j],items[i]]=[items[i],items[j]]}
    round={items,i:0,hits:0,flipped:false}
   }else if('turn' in data)round.flipped=true;
-  else if(data.pass&&round.flipped){const ok=data.pass==='yes';round.items[round.i].known=ok;round.hits+=Number(ok);round.i++;round.flipped=false;save('cards',cards)}
+  else if(data.pass&&round.flipped){
+   const ok=data.pass==='yes';round.items[round.i].known=ok;round.hits+=Number(ok);round.i++;round.flipped=false;save('cards',cards);
+   if(round.i===round.items.length)goal('deck_finished')
+  }
   render();$('button',stage)?.focus({preventScroll:true})
  };
  render()

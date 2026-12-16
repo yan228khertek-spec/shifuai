@@ -511,3 +511,39 @@ tbody small{color:var(--gray);font-weight:500}
  #sheet{width:177mm}#sheet i{font-size:15mm}
 }
 
+
+/* HSK lessons */
+.lesson-head h2{font-size:clamp(23px,2.4vw,35px);max-width:22em;margin-top:16px;text-wrap:balance}
+.lesson{line-height:1.55;font-size:clamp(16px,1.32vw,19px);margin-bottom:48px}
+.lesson section+section{margin-top:clamp(32px,4vw,58px)}
+.lesson [lang="zh"]{font-family:var(--zh);letter-spacing:normal}
+.lesson .vocab,.lesson .sentences{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
+.lesson .vocab>div{padding:18px 12px 20px 0;border-top:2px solid var(--ink)}
+.lesson dd{margin:0}
+.lesson .tone{font-size:1em;color:#174fc2;letter-spacing:normal;margin:2px 0 9px}
+.lesson dt{font-size:clamp(30px,3vw,44px);font-weight:600;line-height:1.35}
+.lesson .actions{margin-top:6px;gap:12px 24px;flex-wrap:wrap}
+#lesson-status:not(:empty){margin-top:12px;color:var(--gray)}
+.lesson .sentences{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lesson .sentences>div,.practice{padding:clamp(20px,2.35vw,36px);border-radius:18px;background:var(--milk);border:1px solid var(--rule)}
+.lesson p[lang="zh"]{font-size:clamp(23px,2.2vw,32px);line-height:1.45}
+.lesson .practice{background:#ffedb8;border:0}
+.practice h2{font-size:clamp(23px,2.3vw,32px);margin-bottom:10px}
+.practice .gap,.practice details{margin-top:18px}
+.practice .options span{font-size:1.23em}
+.practice summary{cursor:pointer;width:fit-content;font-weight:800;padding:10px 0;color:#173e99}
+.practice details[open]{border-top:1px solid #d3bf87}
+.practice details>p:last-child{max-width:62ch}
+.lesson-source{font-size:14px;color:var(--gray);margin-top:18px;max-width:90ch}
+@media(max-width:850px){
+ .lesson .vocab{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:4px}
+ .lesson .sentences{grid-template-columns:1fr}
+ .lesson .vocab>div{padding:12px 0 16px;overflow-wrap:anywhere}
+ .lesson .actions{gap:8px 16px}
+}
+@media(max-width:420px){
+ .lesson-head h1{font-size:32px;letter-spacing:-.05em}
+ .lesson .btn{width:100%;font-size:14px;white-space:normal}
+ .lesson .vocab{gap:0 12px;font-size:15px}
+ .lesson .vocab dt{font-size:28px}
+}
