@@ -547,3 +547,26 @@ tbody small{color:var(--gray);font-weight:500}
  .lesson .vocab{gap:0 12px;font-size:15px}
  .lesson .vocab dt{font-size:28px}
 }
+
+/* Topics and cross-links */
+.levels .level .stamp{max-width:144px}
+.levels .sectionline .link{flex-shrink:0}
+.lesson-head h1 span,.place h2 .center-name{display:block;font-size:clamp(18px,1.65vw,24px);line-height:1.25;margin-top:9px;letter-spacing:-.025em;color:var(--blue);font-weight:700}
+.lesson-head h2{line-height:1.2}
+.card-lessons .chips{margin-top:18px}
+.heading-block h1,.library-intro h1,.place h2,.sub h2,.lesson-head h1,.lesson-head h2{overflow-wrap:anywhere}
+@media(max-width:1180px){.levels .level .stamp{max-width:106px}}
+@media(max-width:960px){.levels .level .stamp{max-width:110px}}
+@media(max-width:760px){
+ .levels .level .stamp{max-width:95px}
+ .lesson-head h1 span{margin-top:22px}
+ .lesson-head h1{margin-bottom:0}
+ .lesson-head h2{margin-top:12px}
+ .levels .sectionline{flex-wrap:wrap}
+ .place h2{font-size:clamp(23px,6vw,29px)}
+}
+@media(max-width:359px){
+ .lesson-head .stamp{width:50px}
+ .heading-block h1,.library-intro h1{font-size:29px}
+ .levels .level .stamp{max-width:84px}
+}
