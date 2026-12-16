@@ -98,7 +98,14 @@
   font-weight: 800;
   src: url(fonts/manrope-latin-800-normal.woff2) format('woff2');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}@font-face{font-family:"Noto Sans SC";font-weight:500;font-display:swap;src:url(fonts/noto-sc.woff2) format("woff2")}
+}@font-face{font-family:"Noto Sans SC";font-weight:500;font-display:swap;src:url(fonts/noto-sc.woff2) format("woff2");unicode-range:U+2E80-303F,U+3100-312F,U+31C0-31EF,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF,U+20000-323AF}
+@font-face{font-family:"Noto Sans SC";font-weight:500;font-display:swap;src:url(fonts/noto-sans-sc-112-500-normal.woff2) format("woff2");unicode-range:U+68EE,U+7236}
+@font-face{font-family:"Noto Sans SC";font-weight:500;font-display:swap;src:url(fonts/noto-sans-sc-114-500-normal.woff2) format("woff2");unicode-range:U+6728,U+6C49,U+9986}
+@font-face{font-family:"Noto Sans SC";font-weight:500;font-display:swap;src:url(fonts/noto-sans-sc-115-500-normal.woff2) format("woff2");unicode-range:U+6797}
+@font-face{font-family:"Noto Sans SC";font-weight:500;font-display:swap;src:url(fonts/noto-sans-sc-116-500-normal.woff2) format("woff2");unicode-range:U+4E66,U+5E08,U+8003,U+8BED}
+@font-face{font-family:"Noto Sans SC";font-weight:500;font-display:swap;src:url(fonts/noto-sans-sc-117-500-normal.woff2) format("woff2");unicode-range:U+518C,U+5B57}
+@font-face{font-family:"Noto Sans SC";font-weight:500;font-display:swap;src:url(fonts/noto-sans-sc-118-500-normal.woff2) format("woff2");unicode-range:U+56FE,U+5907,U+624B,U+6587,U+6CD5}
+@font-face{font-family:"Noto Sans SC";font-weight:500;font-display:swap;src:url(fonts/noto-sans-sc-119-500-normal.woff2) format("woff2");unicode-range:U+4E2D}
 :root{--paper:#f7f5ef;--ink:#151515;--blue:#2463eb;--gold:#ffd66b;--red:#f27665;--gray:#56585e;--rule:#d8d6cf;--milk:#fffefa;--width:1240px;--edge:max(5.9vw,(100vw - var(--width))/2);--zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box}
 html{scroll-padding-top:24px;scroll-behavior:smooth}
@@ -141,6 +148,7 @@ nav a[aria-current]::after{content:"";position:absolute;inset:auto 0 -1px;height
 .hero h1 strong{font-weight:inherit;color:var(--blue);white-space:nowrap}
 .hero p{font-size:clamp(18px,1.44vw,21px);line-height:1.5;letter-spacing:-.018em;color:#414247;margin:26px 0 32px;max-width:26em;text-wrap:pretty}
 .art{position:absolute;z-index:-1;bottom:0;right:0;width:min(55.8vw,845px);height:auto;mix-blend-mode:multiply;pointer-events:none;mask-image:linear-gradient(to right,transparent 0%,#000 26%);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 26%)}
+.art picture{display:block}
 .art img{display:block;width:100%;height:auto;filter:brightness(1.115) saturate(.91)}
 .actions{gap:20px 27px;flex-wrap:wrap}
 .btn{display:inline-flex;gap:17px;justify-content:center;padding:0 24px;min-height:56px;background:var(--blue);color:white;border-radius:14px;font-size:17px;border:1px solid transparent}
@@ -162,6 +170,10 @@ nav a[aria-current]::after{content:"";position:absolute;inset:auto 0 -1px;height
 .level svg{width:21px;height:21px}
 .level:hover{transform:translateY(-4px);border-color:var(--blue);color:var(--blue)}
 .stamp{display:block;flex:none;width:120px;aspect-ratio:1;background:url(levels.jpg) var(--x) var(--y)/300% 200% no-repeat;mix-blend-mode:multiply}
+@supports (background-image:image-set(url("levels-900.webp") type("image/webp") 1x)){
+ .stamp{background-image:image-set(url("levels-900.webp") type("image/webp") 1x,url("levels-1536.webp") type("image/webp") 2x)}
+ @media(max-width:760px){.stamp{background-image:image-set(url("levels-900.webp") type("image/webp") 1x)}}
+}
 .level .stamp{position:absolute;bottom:-7%;right:-4%;width:76%;z-index:-1;transition:transform .23s}
 .level:first-child .stamp{bottom:-8%;right:-3%;transform:rotate(-16deg);width:84%}
 .level:nth-child(2) .stamp{right:0;bottom:-5%}
@@ -234,6 +246,7 @@ nav{gap:clamp(19px,2.35vw,39px)}
 .crumb a{font-weight:700}.crumb a:hover,.foot-grid a:hover{color:var(--blue)}
 .crumb i{color:#979792;font-style:normal}
 .heading-block{margin:0 0 36px}
+:is([data-page=prices],[data-page=schedule],[data-page=writing]) .heading-block h1{text-wrap:balance}
 .heading-block h1,.library-intro h1{font-size:clamp(40px,4.25vw,66px);letter-spacing:-.057em}
 .lead{font-size:clamp(17px,1.38vw,20px);line-height:1.55;color:#48494b;margin-top:17px;max-width:700px;letter-spacing:-.012em;text-wrap:pretty}
 [data-page=trainers] .heading-block{margin:0}
@@ -265,6 +278,7 @@ h2 .accent{font-size:.59em;color:var(--blue);margin-left:10px;vertical-align:15%
 .editorial,.library-intro{grid-template-columns:1fr 1.16fr;gap:7%;align-items:center}
 .editorial{padding:30px 0 74px}
 .library-intro{grid-template-columns:1.2fr 1fr;padding:8px 0 50px}
+.editorial picture,.library-intro picture{display:block;min-width:0}
 .editorial img,.library-intro img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
 .editorial h2{font-size:clamp(32px,3.4vw,53px)}
 .editorial .actions,.place .actions,.poster .actions{margin-top:28px}
@@ -429,10 +443,10 @@ tbody small{color:var(--gray);font-weight:500}
  .shelf{gap:12px}.shelf-item{padding:16px;min-height:167px;border-radius:13px}
  .shelf-item .row [lang]{font-size:17px}.shelf-item h3{font-size:clamp(17px,4.4vw,22px);line-height:1.2}
  .shelf-item p{font-size:13px;line-height:1.36}.motif{width:100px;height:100px;right:20%;top:-27px}
- .editorial{padding:0 0 38px;gap:25px}.editorial img,.library-intro img{width:min(100%,390px);justify-self:center}
+ .editorial{padding:0 0 38px;gap:25px}.editorial picture,.library-intro picture{width:min(100%,390px);justify-self:center}
  .editorial .actions,.poster .actions{gap:5px 17px;margin-top:20px}.meta{font-size:15px}
  .library-intro{padding:0 0 27px}.signature{font-size:19px}.searchbox{margin-top:18px}
- .library-intro img{max-width:290px}
+ .library-intro picture{max-width:290px}
  .poster{position:relative;display:block;padding:23px;margin:23px 0 30px}.poster .stamp{position:absolute;width:68px;right:18px;top:11px}
  .poster h1{font-size:38px;margin:0 0 28px}
  .chips a{font-size:14px;padding-inline:12px}.feature .row{margin-bottom:25px}

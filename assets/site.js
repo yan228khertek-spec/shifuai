@@ -10,14 +10,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.conta
 const prefix='shifu-study-v2.';
 function fallback(){all('.storage').forEach(n=>n.textContent='Браузер ограничил сохранение. Записи доступны только до закрытия этой страницы.')}
 function read(k,def){try{return JSON.parse(localStorage.getItem(prefix+k)??'null')??def}catch{fallback();return def}}
-function save(k,v){try{localStorage.setItem(prefix+k,JSON.stringify(v))}catch{fallback()}}
+function save(k,v){
+ try{localStorage.setItem(prefix+k,JSON.stringify(v));return true}
+ catch{fallback();return false}
+}
+function collection(key){
+ const items=read(key,[]);
+ return Array.isArray(items)?items:[]
+}
+function watch(keys,refresh){
+ window.addEventListener('storage',event=>{
+  if(event.key===null||keys.some(k=>event.key===prefix+k))refresh()
+ });
+ window.addEventListener('pageshow',event=>{if(event.persisted)refresh()})
+}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const level=$('select[name="level"]'),city=$('select[name="city"]'),month=$('select[name="month"]');
 for(const s of [city,level,month])if(s&&Array.from(s.options).some(o=>o.value===params.get(s.name)))s.value=params.get(s.name);
 const offline=location.protocol==='file:';
 if(offline) all('a[href="./"]').forEach(a=>a.setAttribute('href','index.html'));
 const fresh={words:0,known:0,notes:0,week:0,exam:0};
-let totals={...fresh,...read('total',{})};
+let totals=offline?{...fresh,...read('total',{})}:{...fresh};
 // In file previews some browsers keep different local storage for each HTML file.
 // Hand over counters only. Never send the student's text or words in a link.
 if(offline&&/^#stats=\d{1,6}(-\d{1,6}){4}$/.test(location.hash)){
@@ -25,7 +38,18 @@ if(offline&&/^#stats=\d{1,6}(-\d{1,6}){4}$/.test(location.hash)){
  Object.keys(fresh).forEach((k,i)=>totals[k]=nums[i]);
  save('total',totals)
 }
-function stats(patch){Object.assign(totals,patch);save('total',totals)}
+// Only file previews need a separate snapshot. On the site the collections are authoritative.
+function stats(patch){
+ if(!offline)return;
+ Object.assign(totals,patch);
+ save('total',totals)
+}
+function currentProgress(){
+ if(offline)return totals;
+ const cards=collection('cards');
+ return {words:cards.length,known:cards.filter(c=>c.known===true).length,
+  notes:collection('notes').length,week:collection('week').length,exam:collection('exam').length}
+}
 if(offline)document.addEventListener('click',e=>{
  const a=e.target.closest('a[href]');
  if(!a||a.hasAttribute('download')||!a.getAttribute('href').match(/^[a-z0-9-]+\.html(?:[?#]|$)/)||!Object.values(totals).some(Boolean))return;
@@ -72,7 +96,7 @@ if(page==='prices'){
   }
   $('#rate').textContent=amount||'Уточните в центре';
   $('#rate').classList.toggle('unknown',!amount);
-  $('#incl').textContent=amount?(Number(level.value)>2?'Письменная и устная части':'Письменный экзамен'):'Для HSK 7–9 прайс не указан';
+  $('#incl').textContent=amount?(Number(level.value)>2?'Письменный HSK и устный HSKK':'Письменный экзамен'):'Для HSK 7–9 прайс не указан';
   $('#fee-links a').href=amount?'schedule.html?city='+city.value:'centers.html';
   $('#fee-links a').firstChild.textContent=amount?'Выбрать дату':'К центрам'
  }
@@ -89,17 +113,25 @@ if(page==='writing'){
  input.oninput=grid.onchange=trace.onchange=draw;$('#clear-grid').onclick=()=>{input.value='';draw();input.focus()};$('#print').onclick=()=>window.print();draw()
 }
 for(const list of all('[data-tasks]')){
- const key=list.dataset.tasks, tasks=all('input',list),prev=read(key,[]);
- tasks.forEach(t=>t.checked=prev.includes(t.value));
- function update(){
+ const key=list.dataset.tasks, tasks=all('input',list);
+ function restore(){
+  const prev=collection(key);
+  tasks.forEach(t=>t.checked=prev.includes(t.value));
+  update(false)
+ }
+ function update(changed){
   const now=tasks.filter(t=>t.checked).map(t=>t.value);
   $('progress',list).value=now.length;$('output',list).textContent=now.length+' из '+tasks.length;
-  save(key,now);stats({[key]:now.length})
+  if(changed)save(key,now);
+  stats({[key]:now.length})
  }
- list.onchange=update;update()
+ list.onchange=()=>update(true);
+ restore();watch([key],restore)
 }
 if(page==='grammar'){
- const form=$('#notes'),q=$('#note-q'),list=$('#note-list'),notes=read('notes',[]);
+ const form=$('#notes'),q=$('#note-q'),list=$('#note-list');
+ let notes=collection('notes');
+ watch(['notes'],()=>{notes=collection('notes');render()});
  function render(){
   const view=notes.filter(n=>n.level===level.value&&[n.title,n.rule,n.example].join(' ').toLowerCase().includes(q.value.toLowerCase().trim()));
   list.innerHTML=view.map(n=>`<article class="saved"><div><h3>${esc(n.title)}</h3><p>${esc(n.rule)}</p><p class="eg">${esc(n.example)}</p></div><button type="button" data-remove="${esc(n.id)}">Удалить</button></article>`).join('')||`<div class="empty">${q.value?'Попробуйте другой запрос.':'Добавьте первый конспект этого уровня выше.'}</div>`;
@@ -121,7 +153,8 @@ if(page==='grammar'){
 }
 if(page==='cards'){
  const form=$('#deck'),stage=$('#study'),list=$('#deck-list'),msg=$('#flash-status');
- const cards=read('cards',[]);let round=null;
+ let cards=collection('cards'),round=null;
+ watch(['cards'],()=>{cards=collection('cards');round=null;msg.textContent='';render()});
  const selection=()=>cards.filter(c=>c.level===level.value);
  function showList(){
   list.innerHTML=selection().map(c=>`<div class="saved"><div><h3 lang="zh">${esc(c.han)}</h3><p>${esc(c.ru)}</p></div><small>${c.known===true?'Вспомнил':c.known===false?'Повторить':'Новое'}</small><button data-delete="${esc(c.id)}">Удалить</button></div>`).join('')||'<p class="empty">Здесь появятся слова из вашей колоды.</p>';
@@ -141,7 +174,8 @@ if(page==='cards'){
   e.preventDefault();const input=form.elements.namedItem('han'),han=input.value.trim(),ru=form.elements.namedItem('ru').value.trim();
   if(!han||!ru){msg.textContent='Заполните оба поля.';return}
   if(selection().some(c=>c.han===han&&c.ru===ru)){msg.textContent='Эта карточка уже добавлена.';return}
-  cards.push({han,ru,id:String(Date.now()),level:level.value});save('cards',cards);form.reset();msg.textContent='Карточка добавлена.';input.focus();round=null;render()
+  cards.push({han,ru,id:String(Date.now()),level:level.value});const saved=save('cards',cards);
+  form.reset();msg.textContent=saved?'Карточка добавлена.':'Карточка доступна только до закрытия страницы.';input.focus();round=null;render()
  };
  list.onclick=e=>{
   const b=e.target.closest('[data-delete]');if(!b||!confirm('Удалить карточку из колоды?'))return;
@@ -161,10 +195,10 @@ if(page==='cards'){
 }
 if(page==='progress'){
  function summary(){
-  totals=read('total',totals);
+  totals=currentProgress();
   $('#summary').innerHTML=[['cards','Карточки слов',totals.known+' из '+totals.words,'отмечено «Помню»'],['grammar','Конспекты',totals.notes,'личных записей по грамматике'],['plan','Неделя китайского',totals.week+' из 7','занятий выполнено'],['materials','День экзамена',totals.exam+' из 5','пунктов проверено']].map(([url,name,n,detail])=>`<a class="feature" href="${url}.html"><h3>${name}</h3><b class="figure">${esc(n)}</b><p>${detail}</p></a>`).join('')
  }
- summary();window.addEventListener('pageshow',summary)
+ summary();watch(['cards','notes','week','exam'],summary)
 }
 })();
 
