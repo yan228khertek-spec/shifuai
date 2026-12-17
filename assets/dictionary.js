@@ -4,6 +4,8 @@ const q=document.getElementById('dict-query'),main=document.getElementById('dict
 const dict=document.getElementById('dict-embedded')?JSON.parse(document.getElementById('dict-embedded').textContent):null;
 const form=q.form, hint=document.getElementById('dict-status');
 const base='assets/dictionary/260901/';
+// All shards and their range table must come from the same build.
+const revision=document.currentScript?.src ? new URL(document.currentScript.src).search : '';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 function link(w){const el=node('a',w);el.href='#'+encodeURIComponent(w);el.lang='zh';return el}
 const clean=s=>s.replace(/(?<!\\)\[\/?(?:m\d*|p|i|c(?: [^\]]+)?|ex|b|\*|ref)\]/g,'').replace(/\\([\[\]])/g,'$1').trim();
@@ -232,7 +234,7 @@ function script(url){
     const timer=setTimeout(error,20000);
     s.onload=()=>{done();ok(s.dataset.payload)};
     s.onerror=error;
-    s.src=base+url+'.js';document.head.append(s);
+    s.src=base+url+'.js'+revision;document.head.append(s);
   });
 }
 function cached(name,load){
