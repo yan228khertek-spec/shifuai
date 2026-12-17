@@ -155,6 +155,24 @@ for(const list of all('[data-tasks]')){
 if(page==='grammar'){
  const form=$('#notes'),q=$('#note-q'),list=$('#note-list');
  let notes=collection('notes');
+ // Course entries share the existing collection. Only edit a dedicated reader record.
+ const session=new Map();
+ form.readerRead=(key,topic)=>{
+  if(topic)return notes.find(n=>n.id==='course:'+topic.id)?.rule||'';
+  return session.has(key)?session.get(key):read('reader.'+key,'');
+ };
+ form.readerWrite=(key,value,topic)=>{
+  let stored;
+  if(topic){
+   const id='course:'+topic.id;
+   notes=notes.filter(n=>n.id!==id);
+   if(value)notes.unshift({id,level:'1',title:topic.form+' · '+topic.title,rule:value,example:''});
+   stored=save('notes',notes);render();
+  }else{
+   session.set(key,value);stored=save('reader.'+key,value);
+  }
+  if(!stored)throw new Error('Session storage only');
+ };
  if(params.get('view')==='notes'&&!params.has('level')&&notes.length&&Array.from(level.options).some(o=>o.value===notes[0]?.level))level.value=notes[0].level;
  watch(['notes'],()=>{notes=collection('notes');render()});
  function render(){
