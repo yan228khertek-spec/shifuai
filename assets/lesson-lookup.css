@@ -1,0 +1,44 @@
+#lookup-full{display:inline-flex;gap:9px;align-items:center;min-height:44px;color:#184eb8;font-weight:800}
+#lookup-full:hover{text-decoration:underline;text-underline-offset:4px}
+.lookup-tip{font-size:16px;color:var(--gray);margin:0 0 20px;max-width:55ch}
+.lookup-word{display:inline-block;position:relative;min-width:1.12em;min-height:42px;vertical-align:baseline;border-radius:5px;line-height:1.36;font-family:var(--zh);letter-spacing:0}
+.lookup-word::after{position:absolute;content:"";left:6%;right:6%;bottom:.06em;border-bottom:2px dotted #3764a9}
+.lookup-word:focus-visible{outline-offset:1px}
+.lookup-word:hover,.lookup-word[aria-expanded=true],.lookup-word[aria-current=true]{background-color:var(--gold);color:var(--ink)}
+.lookup-word:is(:hover,[aria-expanded=true],[aria-current=true])::after{border-color:transparent}
+.lesson .vocab dt .lookup-word{font-weight:600;min-height:48px}
+.lesson .sentences p[lang=zh],.lesson .practice details>p[lang=zh]{line-height:1.7;text-wrap:pretty;overflow-wrap:anywhere}
+.lesson .practice details span[lang=zh] .lookup-word{font-size:1.16em;min-width:1.4em}
+#translation{background:var(--milk);color:var(--ink);position:fixed;z-index:30;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;box-shadow:0 10px 38px #18233824,0 1px 5px #18233818;border:1px solid #b9b7b0;border-radius:18px;width:min(366px,calc(100vw - 24px));padding:22px 24px 12px;overflow-wrap:anywhere}
+#translation[hidden],#translation [hidden]{display:none}
+#translation .lookup-close{position:absolute;right:10px;top:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
+.lookup-close:hover{background:var(--paper)}
+.lookup-title{padding-right:32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#lookup-name{font-size:40px;line-height:1.2;font-weight:500}
+#lookup-level{font-weight:800;font-size:13px;letter-spacing:.01em;padding:4px 9px;background:#e6edfd;color:#143f97;border-radius:7px;white-space:nowrap}
+#lookup-py{color:#1d54c8;font-size:20px;font-weight:700;margin-top:4px}
+#lookup-gloss{font-size:21px;font-weight:700;line-height:1.35;margin:12px 0 10px}
+#lookup-note{font-size:15px;line-height:1.5;color:var(--gray);margin-bottom:10px}
+#lookup-note:empty{display:none}
+.lookup-sentence{font-size:21px;line-height:1.6;padding:9px 0;border-top:1px solid var(--rule)}
+.lookup-sentence .lookup-word{min-width:32px;padding-inline:2px}
+#lookup-full{font-size:16px;display:flex;justify-content:space-between;padding-top:7px;border-top:1px solid var(--rule)}
+@media(max-width:660px){
+ #translation{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-height:65vh;max-height:65dvh;padding:19px 20px 12px;border-radius:19px}
+ #lookup-name{font-size:35px}
+ #lookup-gloss{font-size:19px}
+ #lookup-py{font-size:18px}
+ .lookup-tip{font-size:15px}
+ .lesson .lookup-word{min-width:32px;min-height:44px}
+ .lesson .vocab dt .lookup-word{min-width:44px}
+ .lesson .practice details span[lang=zh] .lookup-word{min-width:28px}
+}
+@media(prefers-reduced-motion:reduce){.lookup-word{transition:none}}
+@media(max-width:760px){
+ .lesson-head h1{padding-right:64px}
+ .lesson-head h1 span{margin-right:-64px}
+ .lesson-head h2{margin-top:12px}
+}
+@media(max-width:380px){
+ .poster.lesson-head .stamp{width:55px}
+}
