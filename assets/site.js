@@ -155,6 +155,7 @@ for(const list of all('[data-tasks]')){
 if(page==='grammar'){
  const form=$('#notes'),q=$('#note-q'),list=$('#note-list');
  let notes=collection('notes');
+ if(params.get('view')==='notes'&&!params.has('level')&&notes.length&&Array.from(level.options).some(o=>o.value===notes[0]?.level))level.value=notes[0].level;
  watch(['notes'],()=>{notes=collection('notes');render()});
  function render(){
   const view=notes.filter(n=>n.level===level.value&&[n.title,n.rule,n.example].join(' ').toLowerCase().includes(q.value.toLowerCase().trim()));
@@ -246,7 +247,7 @@ if(page==='cards'){
 if(page==='progress'){
  function summary(){
   totals=currentProgress();
-  $('#summary').innerHTML=[['cards','Карточки слов',totals.known+' из '+totals.words,'отмечено «Помню»'],['grammar','Конспекты',totals.notes,'личных записей по грамматике'],['plan','Неделя китайского',totals.week+' из 7','занятий выполнено'],['materials','День экзамена',totals.exam+' из 5','пунктов проверено']].map(([url,name,n,detail])=>`<a class="feature" href="${url}.html"><h3>${name}</h3><b class="figure">${esc(n)}</b><p>${detail}</p></a>`).join('')
+  $('#summary').innerHTML=[['cards','Карточки слов',totals.known+' из '+totals.words,'отмечено «Помню»'],['grammar','Конспекты',totals.notes,'личных записей по грамматике'],['plan','Неделя китайского',totals.week+' из 7','занятий выполнено'],['materials','День экзамена',totals.exam+' из 5','пунктов проверено']].map(([url,name,n,detail])=>`<a class="feature" href="${url}.html${url==="grammar"?"?view=notes":""}"><h3>${name}</h3><b class="figure">${esc(n)}</b><p>${detail}</p></a>`).join('')
  }
  summary();watch(['cards','notes','week','exam'],summary)
 }
