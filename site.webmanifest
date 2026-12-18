@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Shifu AI",
+  "short_name": "Shifu AI",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f7f5ef",
+  "background_color": "#f7f5ef",
+  "icons": [
+    {
+      "src": "assets/shifu-app-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "assets/shifu-app-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Словарь",
+      "url": "dictionary.html"
+    },
+    {
+      "name": "Грамматика",
+      "url": "grammar.html"
+    },
+    {
+      "name": "Мой прогресс",
+      "url": "progress.html"
+    }
+  ]
+}

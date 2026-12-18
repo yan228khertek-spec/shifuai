@@ -1,0 +1,34 @@
+.app-trigger,.app-id,.app-choices,.app-tools{display:flex;align-items:center;gap:10px}
+.app-trigger,.app-tip a,.app-tools button{font-weight:800;color:#174fc6;font-size:15px;min-height:46px}
+.app-trigger img,.app-id img{border-radius:23%;box-shadow:0 0 0 1px #15151515}
+.foot-grid .app-trigger{margin-top:12px}
+#nav .app-trigger{display:none}
+@media(max-width:760px){
+ #nav.show{max-height:calc(100vh - 74px);max-height:calc(100dvh - 74px);overflow-y:auto;overscroll-behavior:contain}
+ #nav .app-trigger{display:flex;border-top:1px solid var(--rule);width:100%;padding:12px 0 2px}
+}
+.app-guide{position:fixed;inset:0;width:min(92vw,460px);margin:auto;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(17px,4vw,28px);border:0;border-radius:22px;background:#f7f5ef;color:#151515;font:inherit;box-shadow:0 18px 80px #121c3f35;text-align:left}
+.app-guide::backdrop{background:#10182c80}
+.app-guide .app-close{position:absolute;top:12px;right:12px;font:normal 30px/1 system-ui;width:44px;height:44px;border-radius:50%;background:#fff}
+.app-id{font-size:24px;letter-spacing:-1px;color:#2563eb}
+.app-guide h2{margin:20px 0 6px;font-size:clamp(23px,5vw,30px);letter-spacing:-.05em;line-height:1.15}
+.app-guide p,.app-guide li,.app-transfer p{font-size:15px;line-height:1.48;margin:0}
+.app-choices{background:#eae8e1;gap:3px;padding:4px;margin:18px 0;border-radius:14px;flex-wrap:wrap}
+.app-choices button{flex:1;min-height:44px;font-weight:800;font-size:14px;border-radius:11px;padding:3px 6px}
+.app-choices button[aria-pressed=true]{color:#174fc6;background:white;box-shadow:0 2px 4px #1515150d}
+.app-guide ol{list-style:none;counter-reset:appstep;margin:0;padding:0}
+.app-guide li{counter-increment:appstep;position:relative;padding:0 0 14px 34px}
+.app-guide li::before{content:counter(appstep,decimal-leading-zero);position:absolute;left:0;top:1px;color:#164bc4;font-size:14px;font-weight:800}
+.app-tip,.app-transfer{border-top:1px solid #d0cec8;margin-top:6px;padding-top:16px}
+.app-tip b{background:linear-gradient(transparent 66%,#ffd66b 66%);font-size:16px}
+.app-tip p{margin-top:6px;color:#494e58;font-size:14px}
+.app-tip a{display:inline-flex;align-items:center}
+.app-transfer{margin:24px 0 0;max-width:700px}
+.app-transfer h2{font-size:23px;letter-spacing:-.04em;margin:0 0 9px}
+.app-tools{margin-top:14px;flex-wrap:wrap}
+.app-tools button,.app-native{padding:10px 15px;border-radius:12px;background:white;border:1px solid #d2d1ce}
+.app-tools button:first-child,.app-native{background:#174fc6;color:white;border:0}
+.app-native{min-height:48px;width:100%;margin:0 0 12px;font-weight:800}
+.app-transfer [role=status]:not(:empty){margin-top:12px;font-weight:700}
+.app-transfer button:disabled{opacity:.55;cursor:default}
+@media(max-width:360px){.app-choices button{font-size:12px;padding-inline:2px}.app-guide .app-close{top:8px;right:8px}}
