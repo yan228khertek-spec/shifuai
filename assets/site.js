@@ -178,7 +178,7 @@ if(page==='grammar'){
   if(topic){
    const id='course:'+topic.id;
    notes=notes.filter(n=>n.id!==id);
-   if(value)notes.unshift({id,level:'1',title:topic.form+' · '+topic.title,rule:value,example:''});
+   if(value)notes.unshift({id,level:topic.level,title:topic.form+' · '+topic.title,rule:value,example:''});
    stored=save('notes',notes);render();
   }else{
    session.set(key,value);stored=save('reader.'+key,value);

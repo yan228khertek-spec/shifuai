@@ -88,12 +88,12 @@
 .g-locator{margin-top:12px;padding-left:12px;border-left:3px solid var(--gold)}
 .g-locator p{color:var(--gray)}
 #g-reading{max-width:75ch;margin-top:4px}
-#g-start{margin-top:18px}
-#g-start[hidden]{display:none}
+.g-courses{display:flex;flex-wrap:wrap;gap:10px;grid-column:1/-1;margin-top:18px}
+.g-courses [hidden]{display:none}
 #g-reader .g-related{display:block;text-align:left;padding-block:10px}
 #g-course{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;background:#f7f5ef;color:#151515;padding:0;border:0;margin:0;overscroll-behavior:contain;overflow:auto;z-index:100}
 #g-course:not([open]){display:none}
 html:has(#g-course[open]){overflow:hidden}
 
-#g-start{white-space:normal;max-width:100%;height:auto;min-height:48px;line-height:1.35;padding-block:12px}
-@media(max-width:540px){#g-start{font-size:14px;padding-inline:12px}}
+.g-courses .btn{white-space:normal;max-width:100%;height:auto;min-height:48px;line-height:1.35;padding-block:12px}
+@media(max-width:540px){.g-courses .btn{font-size:14px;padding-inline:12px}}

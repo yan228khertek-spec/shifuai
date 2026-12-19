@@ -38,7 +38,7 @@
    setNoteLevel(d.level);
    const title=d.form?d.form+' · '+d.title:d.raw.length<=72?d.raw:d.name;
    fields[0].value=title;
-   fields[1].value=d.scheme?[d.scheme,d.rule,d.note,d.error,'Верно для этого примера — '+d.right,'HSK 1 · PDF, '+d.locations].join('\n'):d.rule||d.name+'\n'+d.raw;
+   fields[1].value=d.scheme?[d.scheme,d.rule,d.note,d.error,'Верно для этого примера — '+d.right,label(d.level)+' · PDF, '+d.locations].join('\n'):d.rule||d.name+'\n'+d.raw;
    fields[2].value=d.title?samples(d).map(([text,py,ru])=>[text.replaceAll('*',''),py,ru].join('\n')).join('\n\n'):'';
    status.textContent=d.scheme?'Правило и три примера перенесены в форму. Проверьте текст перед сохранением.':d.title?'Правило и пример перенесены в форму. Проверьте текст перед сохранением.':'Добавьте свой пример и перевод перед сохранением.';
   }
@@ -117,11 +117,11 @@
    }
   }else reader.append(zh(d.raw,'g-zh'));
   const ref=node('div','','g-cite');
-  ref.append(node('span',d.locations?'HSK 1 · '+d.locations:d.row?'HSK 1 · строка '+d.row+' по порядку':'Программа HSK 3.0'),node('span','PDF, стр. '+d.page+' · печ. стр. '+(d.page-3)));
+  ref.append(node('span',d.locations?label(d.level)+' · '+d.locations:d.row?label(d.level)+' · строка '+d.row+' по порядку':'Программа HSK 3.0'),node('span','PDF, стр. '+d.page+' · печ. стр. '+(d.page-3)));
   reader.append(ref,zh(d.zh,'g-meta'));
   if(d.title)reader.append(zh(d.raw,'g-raw'));
-  if(d.title&&d.level==='1')reader.append(sourceList(d));
-  if(d.id)reader.append(button('Открыть в курсе HSK 1 →',()=>openCourse(d.id)));
+  if(d.id)reader.append(sourceList(d));
+  if(d.id)reader.append(button('Открыть в курсе '+label(d.level)+' →',()=>openCourse(d.level,d.id)));
   if(d.links){
    reader.append(node('h3','Разборы по этой строке','g-subhead'));
    for(const id of d.links)reader.append(button(links.get(id).title,()=>select(links.get(id),b,true),'g-link g-related'));
@@ -132,6 +132,7 @@
  }
  function refresh(){
   $('g-start').hidden=level!==''&&level!=='1';
+  $('g-start2').hidden=level!==''&&level!=='2';
   reading.hidden=level!==''&&level!=='1';
   const query=normalize(q.value);
   const catalog=mode==='all'?data:topics, index=mode==='all'?search:topicSearch;
@@ -170,12 +171,13 @@
   q.focus();
  };
  // The reader uses a separate DOM and scroll area so the directory and unsaved form remain intact.
-function openCourse(initial='topics'){
+function openCourse(courseLevel,initial='topics'){
  const shell=document.createElement('dialog'),host=document.createElement('div');
- shell.id='g-course';shell.setAttribute('aria-label','Курс грамматики HSK 1');
+ shell.id='g-course';shell.setAttribute('aria-label','Курс грамматики HSK '+courseLevel);
  host.className='ym-hide-content';shell.append(host);
  const scope=host.attachShadow({mode:'open'});
- scope.innerHTML=course.markup;
+ scope.innerHTML=course.markup[courseLevel];
+ fillArticles(scope,courseLevel);
  document.body.append(shell);
  const trigger=document.activeElement;
  function exit(toNotes){
@@ -183,7 +185,7 @@ function openCourse(initial='topics'){
   shell.remove();
   trigger?.focus({preventScroll:true});
   if(toNotes){
-   show('notes');if(!draft())setNoteLevel('1');
+   show('notes');if(!draft())setNoteLevel(courseLevel);
    $('g-notes').scrollIntoView({block:'start'});
   }
  }
@@ -200,7 +202,7 @@ function openCourse(initial='topics'){
  const viewport={get scrollY(){return shell.scrollTop},scrollTo(x,y){shell.scrollTop=y},
   addEventListener:(...args)=>events.addEventListener(...args)};
  const raf=fn=>window.requestAnimationFrame?window.requestAnimationFrame(()=>{if(shell.isConnected)fn()}):fn();
- const notesPrefix='shifu-hsk1-review.v1.';
+ const notesPrefix='shifu-hsk'+courseLevel+'-review.v1.';
  function entry(key){return key.startsWith(notesPrefix)&&links.get(key.slice(notesPrefix.length))}
  const storage={
   getItem(key){return form.readerRead(key,entry(key))},
@@ -225,7 +227,8 @@ all('[data-icon]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.i
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[ёе]\u0308/g,'е').replace(/[\u0300-\u036f\s，。？！、.,?!…·\-]+/g,'');
 const safe=s=>s.replace(/[&<>"]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k]));
 const pad=n=>String(n).padStart(2,'0'), count=n=>n+' '+(n%100>=11&&n%100<=14?'тем':n%10===1?'тема':n%10>=2&&n%10<=4?'темы':'тем');
-const pref='shifu-hsk1-reader.v1.', noteKey=id=>'shifu-hsk1-review.v1.'+id;
+const courseLevel=$('#hero h1 span').textContent.split(' ').pop();
+const pref='shifu-hsk'+courseLevel+'-reader.v1.', noteKey=id=>'shifu-hsk'+courseLevel+'-review.v1.'+id;
 function get(k){try{return localStorage.getItem(k)||''}catch{$('#offline').hidden=false;return ''}}
 function put(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);return true}catch{$('#offline').hidden=false;return false}}
 const titles={topics:'Темы',saved:'Закладки',notes:'Конспекты',program:'Программа'};
@@ -297,7 +300,7 @@ function renderRows(){
 function reset(){
  query.value='';section.value='0';status.value='all';renderRows();
 }
-const mobileLabels=['Все разделы','Первые фразы','Вещи и люди','Вопросы','Числа и покупки','Место и время','Просьбы и планы','Время действий','Связь действий'];
+const mobileLabels=courseLevel==='2'?sections:['Все разделы','Первые фразы','Вещи и люди','Вопросы','Числа и покупки','Место и время','Просьбы и планы','Время действий','Связь действий'];
 sections.forEach((s,i)=>section.add(new Option(mobileLabels[i],String(i))));
 query.oninput=section.onchange=status.onchange=renderRows;
 $('#clear').onclick=()=>{query.value='';renderRows();query.focus()};
@@ -327,7 +330,7 @@ function display(t){
  const prev=topics[t.order-2],next=topics[t.order];
  $('#return').href='#'+tab;
  $('#return').innerHTML=icon('back')+(tab==='topics'?'К темам':titles[tab]);
- $('#pager').innerHTML=(prev?'<a href="#'+prev.id+'" aria-label="Назад · '+safe(prev.title)+'">'+icon('left')+'<span>Назад</span></a>':'')+pad(t.order)+' / 62'+(next?'<a href="#'+next.id+'" aria-label="Далее · '+safe(next.title)+'"><span>Далее</span>'+icon('right')+'</a>':'');
+ $('#pager').innerHTML=(prev?'<a href="#'+prev.id+'" aria-label="Назад · '+safe(prev.title)+'">'+icon('left')+'<span>Назад</span></a>':'')+pad(t.order)+' / '+topics.length+(next?'<a href="#'+next.id+'" aria-label="Далее · '+safe(next.title)+'"><span>Далее</span>'+icon('right')+'</a>':'');
  $('.readicons',el).innerHTML='<button class="tool write" title="Открыть конспект" aria-label="Открыть конспект">'+icon('pen')+'</button>'+bookmark(t);
  visibility(el);completion(t);
  const notes=$('.notes',el),box=$('textarea',el),msg=$('small',notes);
@@ -356,7 +359,7 @@ function filterMap(){
   r.hidden=/^\d{1,2}$/.test(q)?i+1!==Number(q):!norm(r.textContent).includes(q);
   if(!r.hidden)total++;
  });
- $('#mapcount').textContent=total?'Строки программы · '+total+' из 70':'Ничего не найдено. Попробуй другую конструкцию.';
+ $('#mapcount').textContent=total?'Строки программы · '+total+' из '+groupRows.length:'Ничего не найдено. Попробуй другую конструкцию.';
 }
 $('#findrow').oninput=filterMap;
 let source=null;
@@ -381,7 +384,7 @@ function route(){
  const prog=!t&&tab==='program';
  $('#catalog').hidden=!!t||prog;$('#reading').hidden=!t;$('#program').hidden=!prog;
  all('#tabs a').forEach(a=>{if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- document.title=(t?t.title:tab==='topics'?'Грамматика':titles[tab])+' · HSK 1 · Shifu AI';
+ document.title=(t?t.title:tab==='topics'?'Грамматика':titles[tab])+' · HSK '+courseLevel+' · Shifu AI';
  if(t)display(t);
  else if(prog){filterMap();if(book)$('#books').open=true}
  else{
@@ -470,7 +473,45 @@ route();
  startReader(scope,route,history,viewport,storage,raf);
 }
 $('g-start').hidden=false;
-$('g-start').onclick=()=>openCourse();
+$('g-start').onclick=()=>openCourse('1');
+$('g-start2').hidden=false;
+$('g-start2').onclick=()=>openCourse('2');
+
+// The catalog and both readers use the same lesson data. Student notes are populated separately.
+function fillArticles(scope,lvl){
+ const lessons=course.lessons.filter(t=>t.level===lvl);
+ const rows=data.filter(r=>r.level===lvl);
+ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const bookLabels={k1:'Кондрашевский и др.',zh2010:'Задоенко и Хуан Шуин',zhou1:'Zhou I',zhou2:'Zhou II',che:'Che и Bodomo',xia:'Xia',yip:'Yip и Rimmington',bkrs:'БКРС'};
+ function example([cn,py,ru]){
+  const phrase=esc(cn).replace(/\*([^*]+)\*/g,'<mark>$1</mark>');
+  return `<div class="ex"><p lang="zh-Hans">${phrase}</p><p class="py" lang="zh-Latn">${esc(py)}</p><p class="ru">${esc(ru)}</p><button class="reveal" hidden>Показать перевод</button></div>`;
+ }
+ function rowRef(n){
+  const r=rows[n-1];
+  return `<li>№ ${n} · с. ${r.page} PDF · <span lang="zh-Hans">${esc(r.zh)}${r.zh.endsWith(r.raw)?'':' · '+esc(r.raw)}</span></li>`;
+ }
+ function reference(r){
+  return `<li><a href="#${esc(r.book)}">${esc(bookLabels[r.book])}</a> · ${esc(r.location)}<br><small>${esc(r.topic)}</small></li>`;
+ }
+ scope.getElementById('lessons').innerHTML=lessons.map(t=>`
+ <article hidden id="${esc(t.id)}" data-order="${t.order}" data-section="${esc(t.block)}">
+ <div class="readmeta"><span>${esc(t.block)} · Тема ${String(t.order).padStart(2,'0')} из ${lessons.length}</span><div class="readicons"></div></div>
+ <h1 tabindex="-1">${esc(t.title)}</h1><p class="form" lang="zh-Hans">${esc(t.form)}</p>
+ <p class="scheme">${esc(t.scheme)}</p><p>${esc(t.rule)}</p>
+ <div class="exampletools"><h2>Примеры</h2><div><button data-toggle="py" aria-pressed="true">Пиньинь</button><button data-toggle="ru" aria-pressed="true">Перевод</button></div></div>
+ <div class="examples">${t.examples.map(example).join('')}</div>
+ <h3>Сравните</h3><p>${esc(t.note)}</p>
+ <div class="fix"><h3>Типичная ошибка</h3><p>${esc(t.error)}</p>
+ <div class="pair"><span>В этой ситуации не подходит</span><b lang="zh-Hans">${esc(t.wrong)}</b></div>
+ <div class="pair"><span>Подходит</span><b lang="zh-Hans">${esc(t.right)}</b></div></div>
+ <details><summary>Источники и строки программы</summary><ul>${sources.topics[t.form].map(reference).join('')}</ul>
+ <h3>Программа HSK ${lvl}</h3><ul>${t.rows.map(rowRef).join('')}</ul></details>
+ <details class="notes"><summary>Личный конспект</summary>
+ <button class="add" type="button">Добавить разбор в конспект</button>
+ <textarea class="ym-disable-keys" rows="7" aria-label="Конспект по теме ${t.order}" placeholder="Запиши своё правило или пример…"></textarea><small role="status"></small></details>
+ <div class="complete"></div></article>`).join('');
+}
 
  show(mode);$('g-switch').hidden=false;
 })();

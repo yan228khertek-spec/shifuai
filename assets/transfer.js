@@ -5,7 +5,7 @@
  const panel=document.createElement('section');
  panel.className='app-transfer ym-hide-content';
  panel.innerHTML=`<h2>Перенос прогресса</h2>
- <p>Сохраните файл в браузере, затем откройте его в разделе «Мой прогресс» в приложении. В файл попадут конспекты, закладки и отметки HSK 1, карточки и задания. История поиска останется в браузере.</p>
+ <p>Сохраните файл в браузере, затем откройте его в разделе «Мой прогресс» в приложении. В файл попадут конспекты, закладки и отметки HSK 1 и HSK 2, карточки и задания. История поиска останется в браузере.</p>
  <div class="app-tools"><button type="button" id="save-study">Сохранить файл</button><button type="button" id="load-study">Загрузить файл</button></div>
  <input class="ym-disable-keys" type="file" hidden accept=".json,application/json" aria-label="Файл прогресса Shifu AI">
  <p role="status"></p>`;
@@ -16,7 +16,7 @@
   status.textContent='В макете перенос отключён. Используйте страницу «Мой прогресс» на сайте.';
   save.disabled=load.disabled=true;return;
  }
- const prefix='shifu-study-v2.',reader='reader.shifu-hsk1-reader.v1.';
+ const prefix='shifu-study-v2.',readers=['reader.shifu-hsk1-reader.v1.','reader.shifu-hsk2-reader.v1.'];
  const maxFile=16*1024*1024;
  const format='shifu-study-v2.backup.1';
  const text=v=>typeof v==='string',object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -31,7 +31,8 @@
  ]);
  function allowed(k){
   if(checks.has(k))return checks.get(k);
-  if(!k.startsWith(reader))return null;
+  const reader=readers.find(prefix=>k.startsWith(prefix));
+  if(!reader)return null;
   const part=k.slice(reader.length);
   if(part==='last')return v=>v===''||topic(v);
   if(part==='py'||part==='ru')return v=>v===''||v==='off';
