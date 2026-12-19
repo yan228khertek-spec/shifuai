@@ -114,11 +114,23 @@ if(page==='prices'){
 }
 if(page==='writing'){
  const input=$('#glyphs'),sheet=$('#sheet'),grid=$('#lining'),trace=$('#tracing');
+ const rows=14,columns=10,date=$('.worksheet time');
+ sheet.style.setProperty('--columns',columns);
+ function updateDate(){
+  if(!date)return;
+  const now=new Date();
+  date.dateTime=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  date.textContent=now.toLocaleDateString('ru-RU');
+ }
+ updateDate();
+ window.addEventListener('beforeprint',updateDate);
  function draw(){
   const chars=Array.from(input.value).filter(c=>/\p{Script=Han}/u.test(c));
-  sheet.dataset.lines=grid.value;
-  sheet.innerHTML=Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>`<span class="${c===0?'model':c<3?'ghost':''}"><i>${!c||(trace.checked&&c<3)?chars[r]||'':''}</i></span>`).join('')).join('');
-  $('#count').textContent=chars.length>8?'На лист попали первые 8 иероглифов.':chars.length+' из 8. Учитываются только иероглифы.';
+  // Vector guides stay sharp in PDF and print with backgrounds disabled.
+  const diagonals=grid.value==='x'?'M0 0L100 100M0 100L100 0':'';
+  const guides=grid.value==='none'?'':`<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100M50 0V100${diagonals}"/></svg>`;
+  sheet.innerHTML=Array.from({length:rows},(_,r)=>Array.from({length:columns},(_,c)=>`<span class="${c===0?'model':c<3?'ghost':''}">${guides}<i>${!c||(trace.checked&&c<3)?chars[r]||'':''}</i></span>`).join('')).join('');
+  $('#count').textContent=chars.length>rows?'На лист попали первые '+rows+' иероглифов.':chars.length+' из '+rows+'. Учитываются только иероглифы.';
  }
  input.oninput=grid.onchange=trace.onchange=draw;$('#clear-grid').onclick=()=>{input.value='';draw();input.focus()};
  $('#print').onclick=()=>{
