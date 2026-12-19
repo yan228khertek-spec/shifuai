@@ -89,7 +89,9 @@
 .g-locator p{color:var(--gray)}
 #g-reading{max-width:75ch;margin-top:4px}
 .g-courses{display:flex;flex-wrap:wrap;gap:10px;grid-column:1/-1;margin-top:18px}
-.g-courses [hidden]{display:none}
+.g-courses[hidden]{display:none}
+.g-courses #g-course-level{width:auto;max-width:100%;height:48px;min-width:120px;border:1px solid var(--rule);background-color:var(--milk);border-radius:12px;font-size:16px;font-weight:700;padding:0 12px}
+@media(max-width:540px){.g-intro>div{display:contents}.g-intro .lead,.g-intro .g-courses{grid-column:1/-1;margin:0}.g-intro img{grid-area:1/2}.g-courses{gap:7px}.g-courses #g-course-level{min-width:106px;padding:0 6px}.g-courses .btn{flex:auto}}
 #g-reader .g-related{display:block;text-align:left;padding-block:10px}
 #g-course{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;background:#f7f5ef;color:#151515;padding:0;border:0;margin:0;overscroll-behavior:contain;overflow:auto;z-index:100}
 #g-course:not([open]){display:none}

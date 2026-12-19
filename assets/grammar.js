@@ -19,7 +19,8 @@
  const course=JSON.parse($('grammar-course').textContent);
  const topics=[...course.lessons,...data.filter(d=>d.title)];
  const links=new Map(course.lessons.map(t=>[t.id,t]));
- const topicSearch=topics.map(d=>Object.values(d).flat(2).map(v=>normalize(String(v))).join('|'));
+ const program=new Map(data.map(d=>[d.level+':'+d.row,d]));
+ const topicSearch=topics.map(d=>[...Object.values(d),...(d.rows||[]).map(n=>program.get(d.level+':'+n).raw)].flat(2).map(v=>normalize(String(v))).join('|'));
  const search=data.map(d=>Object.values(d).flat(2).map(v=>normalize(String(v))).join('|'));
  let level=levels.includes(params.get('level'))?params.get('level'):'';
  let mode=params.get('view')==='notes'?'notes':'topics',active=null,lastBookMode='topics';
@@ -62,7 +63,7 @@
  function sourceList(d){
   const sections=node('details','','g-books');
   sections.append(node('summary','Источники правила'));
-  const refs=sources.topics[d.form];
+  const refs=sources.topics[d.id];
   for(const key of new Set(refs.map(r=>r.book))){
    const book=sources.books[key];
    sections.append(node('p',book.citation,'g-biblio'));
@@ -131,8 +132,9 @@
   if(user&&innerWidth<=780){reader.focus({preventScroll:true});reader.scrollIntoView({block:'start'})}
  }
  function refresh(){
-  $('g-start').hidden=level!==''&&level!=='1';
-  $('g-start2').hidden=level!==''&&level!=='2';
+    const ready=!!course.markup[level];
+  courseLevelSelect.parentElement.hidden=!!level&&!ready;
+  if(ready)courseLevelSelect.value=level;
   reading.hidden=level!==''&&level!=='1';
   const query=normalize(q.value);
   const catalog=mode==='all'?data:topics, index=mode==='all'?search:topicSearch;
@@ -173,10 +175,11 @@
  // The reader uses a separate DOM and scroll area so the directory and unsaved form remain intact.
 function openCourse(courseLevel,initial='topics'){
  const shell=document.createElement('dialog'),host=document.createElement('div');
- shell.id='g-course';shell.setAttribute('aria-label','Курс грамматики HSK '+courseLevel);
+ shell.id='g-course';shell.setAttribute('aria-label','Курс грамматики '+label(courseLevel));
  host.className='ym-hide-content';shell.append(host);
  const scope=host.attachShadow({mode:'open'});
- scope.innerHTML=course.markup[courseLevel];
+ scope.innerHTML=course.shared+course.markup[courseLevel].replace('<!--art-->',course.markup.art);
+ scope.querySelector('progress').max=course.lessons.filter(t=>t.level===courseLevel).length;
  fillArticles(scope,courseLevel);
  document.body.append(shell);
  const trigger=document.activeElement;
@@ -227,7 +230,7 @@ all('[data-icon]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.i
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[ёе]\u0308/g,'е').replace(/[\u0300-\u036f\s，。？！、.,?!…·\-]+/g,'');
 const safe=s=>s.replace(/[&<>"]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k]));
 const pad=n=>String(n).padStart(2,'0'), count=n=>n+' '+(n%100>=11&&n%100<=14?'тем':n%10===1?'тема':n%10>=2&&n%10<=4?'темы':'тем');
-const courseLevel=$('#hero h1 span').textContent.split(' ').pop();
+const courseLevel=$('#hero h1 span').textContent.split(' ').pop().replace('–','-');
 const pref='shifu-hsk'+courseLevel+'-reader.v1.', noteKey=id=>'shifu-hsk'+courseLevel+'-review.v1.'+id;
 function get(k){try{return localStorage.getItem(k)||''}catch{$('#offline').hidden=false;return ''}}
 function put(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);return true}catch{$('#offline').hidden=false;return false}}
@@ -300,7 +303,7 @@ function renderRows(){
 function reset(){
  query.value='';section.value='0';status.value='all';renderRows();
 }
-const mobileLabels=courseLevel==='2'?sections:['Все разделы','Первые фразы','Вещи и люди','Вопросы','Числа и покупки','Место и время','Просьбы и планы','Время действий','Связь действий'];
+const mobileLabels=courseLevel!=='1'?sections:['Все разделы','Первые фразы','Вещи и люди','Вопросы','Числа и покупки','Место и время','Просьбы и планы','Время действий','Связь действий'];
 sections.forEach((s,i)=>section.add(new Option(mobileLabels[i],String(i))));
 query.oninput=section.onchange=status.onchange=renderRows;
 $('#clear').onclick=()=>{query.value='';renderRows();query.focus()};
@@ -356,7 +359,7 @@ function filterMap(){
  let total=0;
  const q=norm($('#findrow').value);
  groupRows.forEach((r,i)=>{
-  r.hidden=/^\d{1,2}$/.test(q)?i+1!==Number(q):!norm(r.textContent).includes(q);
+  r.hidden=/^\d{1,3}$/.test(q)?i+1!==Number(q):!norm(r.textContent).includes(q);
   if(!r.hidden)total++;
  });
  $('#mapcount').textContent=total?'Строки программы · '+total+' из '+groupRows.length:'Ничего не найдено. Попробуй другую конструкцию.';
@@ -472,17 +475,18 @@ route();
  }
  startReader(scope,route,history,viewport,storage,raf);
 }
-$('g-start').hidden=false;
-$('g-start').onclick=()=>openCourse('1');
-$('g-start2').hidden=false;
-$('g-start2').onclick=()=>openCourse('2');
+const courseLevelSelect=$('g-course-level');
+for(const id of levels.slice(1).filter(id=>course.markup[id]))courseLevelSelect.add(new Option(label(id),id));
+courseLevelSelect.value=course.markup[level]?level:'1';
+courseLevelSelect.parentElement.hidden=false;
+$('g-start').onclick=()=>openCourse(courseLevelSelect.value);
 
-// The catalog and both readers use the same lesson data. Student notes are populated separately.
+// The catalog and all readers use the same lesson data. Student notes are populated separately.
 function fillArticles(scope,lvl){
  const lessons=course.lessons.filter(t=>t.level===lvl);
  const rows=data.filter(r=>r.level===lvl);
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
- const bookLabels={k1:'Кондрашевский и др.',zh2010:'Задоенко и Хуан Шуин',zhou1:'Zhou I',zhou2:'Zhou II',che:'Che и Bodomo',xia:'Xia',yip:'Yip и Rimmington',bkrs:'БКРС'};
+ const bookLabels={program:'Программа HSK 3.0',k1:'Кондрашевский и др.',zh2010:'Задоенко и Хуан Шуин',zhou1:'Zhou I',zhou2:'Zhou II',che:'Che и Bodomo',xia:'Xia',yip:'Yip и Rimmington',bkrs:'БКРС'};
  function example([cn,py,ru]){
   const phrase=esc(cn).replace(/\*([^*]+)\*/g,'<mark>$1</mark>');
   return `<div class="ex"><p lang="zh-Hans">${phrase}</p><p class="py" lang="zh-Latn">${esc(py)}</p><p class="ru">${esc(ru)}</p><button class="reveal" hidden>Показать перевод</button></div>`;
@@ -505,8 +509,8 @@ function fillArticles(scope,lvl){
  <div class="fix"><h3>Типичная ошибка</h3><p>${esc(t.error)}</p>
  <div class="pair"><span>В этой ситуации не подходит</span><b lang="zh-Hans">${esc(t.wrong)}</b></div>
  <div class="pair"><span>Подходит</span><b lang="zh-Hans">${esc(t.right)}</b></div></div>
- <details><summary>Источники и строки программы</summary><ul>${sources.topics[t.form].map(reference).join('')}</ul>
- <h3>Программа HSK ${lvl}</h3><ul>${t.rows.map(rowRef).join('')}</ul></details>
+ <details><summary>Источники и строки программы</summary><ul>${sources.topics[t.id].map(reference).join('')}</ul>
+ <h3>Программа ${label(lvl)}</h3><ul>${t.rows.map(rowRef).join('')}</ul></details>
  <details class="notes"><summary>Личный конспект</summary>
  <button class="add" type="button">Добавить разбор в конспект</button>
  <textarea class="ym-disable-keys" rows="7" aria-label="Конспект по теме ${t.order}" placeholder="Запиши своё правило или пример…"></textarea><small role="status"></small></details>
